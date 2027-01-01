@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#090a0f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>ما بين النجوم نجمتي ✨</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            overflow: hidden;
+            background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: system-ui, -apple-system, sans-serif;
+            touch-action: manipulation;
+        }
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        .card {
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 215, 0, 0.25);
+            padding: 35px 25px;
+            border-radius: 25px;
+            text-align: center;
+            color: #fff;
+            max-width: 85%;
+            box-shadow: 0 0 35px rgba(255, 215, 0, 0.12);
+        }
+        .card h1 {
+            font-size: 28px;
+            color: #ffd700;
+            margin-bottom: 14px;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+        }
+        .card p {
+            font-size: 17px;
+            line-height: 1.6;
+            color: #e0e6ed;
+        }
+        .hint {
+            margin-top: 18px;
+            font-size: 13px;
+            color: #a0c4ff;
+            opacity: 0.85;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="starCanvas"></canvas>
+
+    <div class="card">
+        <h1>ما بين النجوم.. نجمتي ✨</h1>
+        <p id="message">مهما السما اتملت نجوم، بتفضلي إنتي أكتر نجمة منورة في حياتي 🌠</p>
+        <div class="hint">(المسي الشاشة عشان يظهر شهاب 💫)</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('starCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, stars = [], shootingStars = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        for (let i = 0; i < 150; i++) {
+            stars.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                radius: Math.random() * 1.8 + 0.5,
+                alpha: Math.random(),
+                speed: Math.random() * 0.02 + 0.005
+            });
+        }
+
+        function createShootingStar(x = null, y = null) {
+            shootingStars.push({
+                x: x !== null ? x : Math.random() * width,
+                y: y !== null ? y : Math.random() * (height / 2),
+                len: Math.random() * 80 + 40,
+                speed: Math.random() * 8 + 6,
+                alpha: 1
+            });
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+
+            stars.forEach(star => {
+                star.alpha += star.speed;
+                if (star.alpha > 1 || star.alpha < 0.2) star.speed = -star.speed;
+
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${star.alpha})`;
+                ctx.fill();
+            });
+
+            shootingStars.forEach((s, index) => {
+                ctx.beginPath();
+                ctx.moveTo(s.x, s.y);
+                ctx.lineTo(s.x - s.len, s.y + s.len);
+                ctx.strokeStyle = `rgba(255, 223, 128, ${s.alpha})`;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                s.x -= s.speed;
+                s.y += s.speed;
+                s.alpha -= 0.015;
+
+                if (s.alpha <= 0) shootingStars.splice(index, 1);
+            });
+
+            if (Math.random() < 0.015) createShootingStar();
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+
+        const wishes = [
+            "ربنا يحققلك كل أمنياتك الكبيرة والصغيرة يا أغلى صاحبة 🌟",
+            "إنتي أجمل صدفة في حياتي، ربنا يديمك ليا ✨",
+            "كل ما تتعبي افتكري إنك قوية وتقدري توصلي لأعلى مكان 💫",
+            "وجودك جنبي بيخلي كل الأيام أحلى وأهون 🌙"
+        ];
+
+        document.addEventListener('click', (e) => {
+            createShootingStar(e.clientX, e.clientY);
+            const msgEl = document.getElementById('message');
+            msgEl.innerText = wishes[Math.floor(Math.random() * wishes.length)];
+        });
+    </script>
+</body>
+</html>
